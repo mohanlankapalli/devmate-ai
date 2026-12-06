@@ -22,3 +22,4 @@ node_modules/
 __pycache__/
 devmate_ai.egg-info/
 *.bak
+.kiro/
