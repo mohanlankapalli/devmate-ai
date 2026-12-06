@@ -18,3 +18,6 @@ node_modules/
 
 # Logs
 *.log
+.venv/
+__pycache__/
+devmate_ai.egg-info/

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devmate-ai"
+version = "1.0.0"
+description = "A local, permission-gated AI agent that works like Kiro, on your own machine."
+requires-python = ">=3.12"
+dependencies = [
+    "google-generativeai==0.8.3",
+]
+
+[project.scripts]
+devmate = "devmate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["devmate*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
