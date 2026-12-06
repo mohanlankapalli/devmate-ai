@@ -3,7 +3,7 @@
 Usage (from repo root):
     .venv/Scripts/python tests/e2e_smoke.py
 
-Reads GEMINI_API_KEY from the environment, or falls back to backend\.env
+Reads GEMINI_API_KEY from the environment, or falls back to backend/.env
 WITHOUT printing it.
 """
 
@@ -46,7 +46,8 @@ def ask(req):
 
 
 gate = PermissionGate(cfg, ask=ask)
-agent = Agent(GeminiProvider("gemini-2.0-flash"), gate, SessionLog(session_id="e2e"))
+from devmate.config import DEFAULT_MODEL
+agent = Agent(GeminiProvider(DEFAULT_MODEL), gate, SessionLog(session_id="e2e"))
 agent.start(SYSTEM_PROMPT)
 
 answer = agent.run(

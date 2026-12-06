@@ -21,3 +21,4 @@ node_modules/
 .venv/
 __pycache__/
 devmate_ai.egg-info/
+*.bak
