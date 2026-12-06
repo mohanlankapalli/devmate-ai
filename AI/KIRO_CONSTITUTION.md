@@ -29,17 +29,13 @@ Every change should improve the project without breaking existing functionality.
 
 # Project Context
 
-Before generating any code, always read the following documents:
+Before generating any code, always read:
 
 1. PROJECT_CONTEXT.md
-2. docs/00_PROJECT_OVERVIEW.md
-3. docs/01_ARCHITECTURE.md
-4. docs/02_FEATURES.md
-5. docs/03_API_SPEC.md
-6. docs/04_DB_SCHEMA.md
-7. docs/05_FOLDER_STRUCTURE.md
-8. docs/08_CODING_STANDARDS.md
-9. docs/10_DECISIONS.md
+2. docs/ARCHITECTURE.md
+3. docs/SECURITY.md
+4. docs/USAGE.md
+5. docs/ROADMAP.md
 
 If any document is missing or unclear, ask for clarification before generating code.
 
