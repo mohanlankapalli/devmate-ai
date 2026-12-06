@@ -22,7 +22,9 @@ and a model behind a swappable interface.
 
 ## Install
 
-Requires Python 3.12+ and a free Gemini API key
+Full step-by-step: [docs/SETUP.md](docs/SETUP.md).
+
+Quick version — requires Python 3.12+ and a free Gemini API key
 ([get one here](https://aistudio.google.com/app/apikey)).
 
 ```powershell
