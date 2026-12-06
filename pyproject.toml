@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "A local, permission-gated AI agent that works like Kiro, on your own machine."
 requires-python = ">=3.12"
 dependencies = [
-    "google-generativeai==0.8.3",
+    "google-genai>=1.0.0",
 ]
 
 [project.scripts]

@@ -4,6 +4,10 @@ Model provider layer.
 The agent loop only talks to the ModelProvider interface, so Gemini can be
 swapped for Ollama (local, free) or any other backend without touching the
 loop, tools, or CLI.
+
+Uses the current `google-genai` SDK (REST transport). The legacy
+`google-generativeai` package cannot do function calling on Gemini 3.x
+models (thought signatures) and is deprecated.
 """
 
 from __future__ import annotations
@@ -11,7 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 from .config import gemini_api_key
 from .tools import declarations
@@ -50,7 +55,7 @@ class ModelProvider:
 
 
 class GeminiProvider(ModelProvider):
-    """Gemini via the google-generativeai SDK, with function calling."""
+    """Gemini via the google-genai SDK, with function calling."""
 
     def __init__(self, model_name: str):
         key = gemini_api_key()
@@ -60,46 +65,43 @@ class GeminiProvider(ModelProvider):
                 "https://aistudio.google.com/app/apikey and run:\n"
                 '  setx GEMINI_API_KEY "<your-key>"   (then open a new terminal)'
             )
-        genai.configure(api_key=key)
-        self.model = genai.GenerativeModel(
-            model_name,
-            tools=[{"function_declarations": declarations()}],
-        )
+        self.client = genai.Client(api_key=key)
+        self.model_name = model_name
         self._chat = None
 
     def start_chat(self, system_prompt: str) -> None:
-        # The SDK has no separate system prompt slot for free-form use,
-        # so the system prompt is the first message of the chat.
-        self._chat = self.model.start_chat(history=[])
-        self._chat.send_message(system_prompt)
+        self._chat = self.client.chats.create(
+            model=self.model_name,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt,
+                tools=[{"function_declarations": declarations()}],
+            ),
+        )
 
     def send(self, message: str) -> ModelReply:
-        response = self._chat.send_message(message)
-        return self._parse(response)
+        return self._parse(self._chat.send_message(message))
 
     def send_tool_results(self, results: list[tuple[str, str]]) -> ModelReply:
         parts = [
-            {
-                "function_response": {
-                    "name": name,
-                    "response": {"result": result},
-                }
-            }
+            types.Part(
+                function_response=types.FunctionResponse(
+                    name=name, response={"result": result}
+                )
+            )
             for name, result in results
         ]
-        response = self._chat.send_message(parts)
-        return self._parse(response)
+        return self._parse(self._chat.send_message(parts))
 
     @staticmethod
     def _parse(response) -> ModelReply:
         reply = ModelReply()
-        for part in getattr(response, "parts", []) or []:
-            if hasattr(part, "text") and part.text:
-                reply.text += part.text
-            fc = getattr(part, "function_call", None)
-            if fc:
-                args = {}
-                for key, val in (fc.args or {}).items():
-                    args[key] = val
-                reply.tool_calls.append(ToolCall(name=fc.name, args=args))
+        for candidate in response.candidates or []:
+            for part in candidate.content.parts or []:
+                if part.text:
+                    reply.text += part.text
+                elif part.function_call:
+                    fc = part.function_call
+                    reply.tool_calls.append(
+                        ToolCall(name=fc.name, args=dict(fc.args or {}))
+                    )
         return reply
